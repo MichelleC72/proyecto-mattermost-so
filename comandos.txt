@@ -1,0 +1,30 @@
+version: '3.8'
+
+networks:
+  chatnet:
+    driver: bridge
+
+services:
+  db-chat:
+    image: docker.io/library/postgres:15-alpine
+    container_name: db-chat
+    networks:
+      - chatnet
+    environment:
+      POSTGRES_USER: mmuser
+      POSTGRES_PASSWORD: mostest_password
+      POSTGRES_DB: mattermost
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  app-chat:
+    image: docker.io/mattermost/mattermost-team-edition:latest
+    container_name: app-chat
+    networks:
+      - chatnet
+    ports:
+      - "8065:8065"
+    depends_on:
+      - db-chat
